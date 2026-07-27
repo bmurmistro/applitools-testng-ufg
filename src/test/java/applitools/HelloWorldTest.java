@@ -33,8 +33,4 @@ public class HelloWorldTest extends BaseTest
 
     eyesCheck(Target.window().fully());
   }
-
-  @Test
-  public void testNoOp() throws InterruptedException {
-  }
 }

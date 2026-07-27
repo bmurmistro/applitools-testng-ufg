@@ -100,7 +100,9 @@ public class BaseTest
   public void afterSuite(ITestContext context) {
     TestResultsSummary results = runner.getAllTestResults(false);
     System.out.println(results);
-    driver.quit();
+    if (driver != null) {
+      driver.quit();
+    }
   }
 
   public void eyesCheck(ICheckSettings settings) {
