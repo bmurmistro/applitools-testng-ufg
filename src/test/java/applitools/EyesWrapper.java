@@ -2,7 +2,6 @@ package applitools;
 
 import com.applitools.eyes.EyesRunner;
 import com.applitools.eyes.selenium.Eyes;
-import com.applitools.eyes.visualgrid.services.RunnerOptions;
 
 public class EyesWrapper
 {

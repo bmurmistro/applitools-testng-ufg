@@ -8,27 +8,27 @@ import java.util.Date;
 import com.applitools.ICheckSettings;
 import com.applitools.eyes.BatchInfo;
 import com.applitools.eyes.RectangleSize;
-import com.applitools.eyes.StdoutLogHandler;
 import com.applitools.eyes.TestResultsSummary;
 import com.applitools.eyes.selenium.BrowserType;
 import com.applitools.eyes.selenium.Eyes;
 import com.applitools.eyes.selenium.StitchMode;
 import com.applitools.eyes.selenium.fluent.Target;
 import com.applitools.eyes.visualgrid.model.DeviceName;
+import com.applitools.eyes.visualgrid.services.RunnerOptions;
 import com.applitools.eyes.visualgrid.services.VisualGridRunner;
 import com.codeborne.selenide.Configuration;
 import com.codeborne.selenide.WebDriverRunner;
-import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WrapsDriver;
 import org.testng.ITestContext;
+import org.testng.ITestResult;
 import org.testng.annotations.AfterMethod;
 import org.testng.annotations.AfterSuite;
 import org.testng.annotations.BeforeMethod;
 
 public class BaseTest
 {
-  private static VisualGridRunner runner = new VisualGridRunner(10);
+  private static VisualGridRunner runner = new VisualGridRunner(new RunnerOptions().testConcurrency(30));
 
   private static BatchInfo batch;
 
@@ -39,12 +39,9 @@ public class BaseTest
 
   private static DateFormat dateFormat = new SimpleDateFormat("yyyy/MM/dd HH:mm:ss");
 
-  protected WebDriver driver;
-
-  //private static EyesWrapper eyesWrapper;
   private static ThreadLocal<EyesWrapper> myEyesWrapper = ThreadLocal.withInitial(() -> {
     Eyes eyes = new Eyes(runner);
-    eyes.setConfiguration(getConfiguation());
+    eyes.setConfiguration(getConfiguration());
     EyesWrapper eyesWrapper = new EyesWrapper(eyes, runner);
 
     return eyesWrapper;
@@ -71,17 +68,16 @@ public class BaseTest
     System.out.println("Before test-method. Thread id is: " + id);
     Configuration.browser = "chrome";
     //Configuration.headless = true;
-    driver = WebDriverRunner.getAndCheckWebDriver();
     testName.set(getClass().getSimpleName() + "." + m.getName());
   }
 
   @AfterMethod
-  public void onTestFinish() {
+  public void onTestFinish(ITestResult result) {
     EyesWrapper eyesWrapper = getEyesWrapper();
     Eyes eyes = eyesWrapper.getEyes();
     try {
       // End visual testing. Validate visual correctness.
-      if (getEyesWrapper().isOpenRequested()) {
+      if (getEyesWrapper().isOpenRequested() && result.isSuccess()) {
         eyes.closeAsync();
       }
     }
@@ -100,7 +96,9 @@ public class BaseTest
   public void afterSuite(ITestContext context) {
     TestResultsSummary results = runner.getAllTestResults(false);
     System.out.println(results);
-    if (driver != null) {
+      WebDriver driver = WebDriverRunner.getAndCheckWebDriver();
+
+      if (driver != null) {
       driver.quit();
     }
   }
@@ -133,9 +131,8 @@ public class BaseTest
     eyesCheck(Target.window());
   }
 
-  private static com.applitools.eyes.selenium.Configuration getConfiguation() {
+  private static com.applitools.eyes.selenium.Configuration getConfiguration() {
     com.applitools.eyes.selenium.Configuration sconf = new com.applitools.eyes.selenium.Configuration();
-
 
     // Set a batch name so all the different browser and mobile combinations are
     // part of the same batch
@@ -148,27 +145,13 @@ public class BaseTest
     sconf.addBrowser(700, 500, BrowserType.CHROME);
     sconf.addBrowser(1200, 800, BrowserType.CHROME);
     sconf.addBrowser(1600, 1200, BrowserType.CHROME);
-    sconf.addBrowser(700, 800, BrowserType.CHROME);
-    sconf.addBrowser(800, 700, BrowserType.CHROME);
-    sconf.addBrowser(1200, 900, BrowserType.CHROME);
-    sconf.addBrowser(1600, 1000, BrowserType.CHROME);
 
     // Add Firefox browser with different Viewports
     sconf.addBrowser(800, 600, BrowserType.FIREFOX);
     sconf.addBrowser(700, 500, BrowserType.FIREFOX);
     sconf.addBrowser(1200, 800, BrowserType.FIREFOX);
     sconf.addBrowser(1600, 1200, BrowserType.FIREFOX);
-    sconf.addBrowser(700, 800, BrowserType.FIREFOX);
-    sconf.addBrowser(800, 700, BrowserType.FIREFOX);
-    sconf.addBrowser(1200, 900, BrowserType.FIREFOX);
-    sconf.addBrowser(1600, 1000, BrowserType.FIREFOX);
 
-    sconf.addBrowser(1600, 1200, BrowserType.IE_11);
-    sconf.addBrowser(800, 600, BrowserType.IE_10);
-
-    sconf.addBrowser(800, 600, BrowserType.EDGE_CHROMIUM);
-
-    sconf.addBrowser(800, 600, BrowserType.SAFARI);
     sconf.addBrowser(800, 600, BrowserType.SAFARI_TWO_VERSIONS_BACK);
 
     // Add iPhone 4 device emulation

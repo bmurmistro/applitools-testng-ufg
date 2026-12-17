@@ -48,7 +48,7 @@
     <dependency>
       <groupId>com.applitools</groupId>
       <artifactId>eyes-selenium-java5</artifactId>
-      <version>5.64.7</version>
+      <version>5.90.3</version>
       <exclusions>
         <exclusion>
           <groupId>org.seleniumhq.selenium</groupId>

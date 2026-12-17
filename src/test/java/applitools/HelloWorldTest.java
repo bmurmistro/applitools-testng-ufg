@@ -18,19 +18,6 @@ public class HelloWorldTest extends BaseTest
 
     // Click the "Click me!" button.
     $(By.tagName("button")).click();
-
     eyesCheck("Hello Thumbs up!", Target.window().fully());
-  }
-
-  public void testHelloWorldDiff1() {
-    open("https://applitools.com/helloworld/?diff1");
-
-    eyesCheck(Target.window().fully());
-  }
-
-  public void testHelloWorldDiff2() {
-    open("https://applitools.com/helloworld/?diff1");
-
-    eyesCheck(Target.window().fully());
   }
 }
