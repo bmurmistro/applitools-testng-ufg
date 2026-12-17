@@ -54,6 +54,8 @@ public class BaseTest
     if (batchId != null) {
       batch.setId(batchId);
     }
+    Configuration.browser = "chrome";
+    //Configuration.headless = true;
   }
 
   private static ThreadLocal<String> testName = new ThreadLocal<>();
@@ -66,12 +68,10 @@ public class BaseTest
   public void onTestStart(Method m, ITestContext ctx) {
     long id = Thread.currentThread().getId();
     System.out.println("Before test-method. Thread id is: " + id);
-    Configuration.browser = "chrome";
-    //Configuration.headless = true;
     testName.set(getClass().getSimpleName() + "." + m.getName());
   }
 
-  @AfterMethod
+  @AfterMethod(alwaysRun = true)
   public void onTestFinish(ITestResult result) {
     EyesWrapper eyesWrapper = getEyesWrapper();
     Eyes eyes = eyesWrapper.getEyes();
